@@ -141,13 +141,13 @@ Key API: `run_server(engine, addr) → (BroadcastHandle, JoinHandle)`. The `Broa
 
 ```toml
 # Core only (no_std + alloc compatible)
-plato-engine-block = { version = "0.1", default-features = false }
+plato-engine-block = { version = "0.2", default-features = false }
 
 # Standard (default)
 plato-engine-block = "0.1"
 
 # With TCP server
-plato-engine-block = { version = "0.1", features = ["server"] }
+plato-engine-block = { version = "0.2", features = ["server"] }
 ```
 
 The `std` feature enables `std::time::Instant` for precise timestamps and `std::fs` for potential file-backed history. Without `std`, timestamps are derived from tick index × tick period.

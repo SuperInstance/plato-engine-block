@@ -21,7 +21,7 @@ Add the dependency to `Cargo.toml`:
 
 ```toml
 [dependencies]
-plato-engine-block = { version = "0.1", features = ["server"] }
+plato-engine-block = { version = "0.2", features = ["server"] }
 tokio = { version = "1", features = ["full"] }
 ```
 
@@ -225,7 +225,7 @@ async fn main() {
         .history_capacity(100)
         .build();
 
-    let (handle, join) = run_server(engine, "0.0.0.0:7070").await.unwrap();
+    let (handle, join) = run_server(engine, "127.0.0.1:7070").await.unwrap();
 
     handle.broadcast("Engine room monitor online".to_string());
     println!("Server running on :7070. Connect with: nc localhost 7070");

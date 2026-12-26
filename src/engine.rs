@@ -1,10 +1,16 @@
 //! Engine — the core PlatoEngine struct.
 
+#[cfg(not(feature = "std"))]
+use alloc::{format, string::String, vec::Vec};
+
 use crate::actuator::ActuatorSpec;
 use crate::alarm::AlarmRule;
 use crate::history::HistoryBuffer;
 use crate::sensor::SensorSpec;
 use crate::tick::Tick;
+
+/// The most unread alarm names that are kept.
+const MAX_ALARM_FIRES: usize = 1000;
 
 /// The core engine: sensors, actuators, history, alarms.
 pub struct PlatoEngine {
@@ -34,6 +40,10 @@ impl PlatoEngine {
         let data_slice: Vec<(String, f64)> = tick.data.clone();
         for alarm in &mut self.alarms {
             if alarm.evaluate(&data_slice, self.tick_index) {
+                // Keep the newest if nobody takes them.
+                if self.alarm_fires.len() >= MAX_ALARM_FIRES {
+                    self.alarm_fires.remove(0);
+                }
                 self.alarm_fires.push(alarm.name.clone());
             }
         }
@@ -135,7 +145,11 @@ impl PlatoEngineBuilder {
 
     /// Build the engine.
     pub fn build(self) -> PlatoEngine {
-        let tick_hz = if self.tick_hz > 0.0 { self.tick_hz } else { 1.0 };
+        let tick_hz = if self.tick_hz > 0.0 {
+            self.tick_hz
+        } else {
+            1.0
+        };
         let history_capacity = if self.history_capacity > 0 {
             self.history_capacity
         } else {
