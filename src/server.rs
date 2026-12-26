@@ -38,7 +38,7 @@ pub async fn run_server(
 
     let join = tokio::spawn(async move {
         loop {
-            let (socket, _) = match listener.accept().await {
+            let (mut socket, _) = match listener.accept().await {
                 Ok(s) => s,
                 Err(_) => continue,
             };

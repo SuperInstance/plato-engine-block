@@ -192,7 +192,7 @@ impl ProtocolHandler {
         // For now, return an ack with the parsed id.
         let parts: Vec<&str> = _cmd.split_whitespace().collect();
         if parts.len() >= 4 {
-            let id = parts.get(2).unwrap_or("");
+            let id = parts.get(2).unwrap_or(&"");
             format!(
                 "{{\"type\":\"ack\",\"command\":\"alarm_set\",\"id\":\"{}\"}}",
                 id

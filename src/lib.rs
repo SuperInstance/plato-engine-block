@@ -178,8 +178,8 @@ mod tests {
     fn test_protocol_tick() {
         let mut engine = make_engine();
         let resp = engine.handle_command("tick");
-        assert!(resp.contains("tick 0"));
-        assert!(resp.contains("temp = 22.5"));
+        assert!(resp.contains("\"seq\":0,"));
+        assert!(resp.contains("\"temp\":22.5"));
     }
 
     #[test]
@@ -188,8 +188,8 @@ mod tests {
         engine.handle_command("tick");
         engine.handle_command("tick");
         let resp = engine.handle_command("history 2");
-        assert!(resp.contains("tick 0"));
-        assert!(resp.contains("tick 1"));
+        assert!(resp.contains("\"seq\":0,"));
+        assert!(resp.contains("\"seq\":1,"));
     }
 
     #[test]
@@ -200,10 +200,10 @@ mod tests {
         }
         let resp = engine.handle_command("history 3");
         // Should show only last 3 ticks
-        assert!(resp.contains("tick 2"));
-        assert!(resp.contains("tick 4"));
-        assert!(!resp.contains("tick 0"));
-        assert!(!resp.contains("tick 1"));
+        assert!(resp.contains("\"seq\":2,"));
+        assert!(resp.contains("\"seq\":4,"));
+        assert!(!resp.contains("\"seq\":0,"));
+        assert!(!resp.contains("\"seq\":1,"));
     }
 
     #[test]
@@ -218,7 +218,7 @@ mod tests {
     fn test_protocol_subscribe() {
         let mut engine = make_engine();
         let resp = engine.handle_command("subscribe");
-        assert_eq!(resp, "subscribed");
+        assert!(resp.contains("\"type\":\"subscribed\""));
         assert!(engine.streaming);
     }
 
@@ -227,7 +227,7 @@ mod tests {
         let mut engine = make_engine();
         engine.subscribe();
         let resp = engine.handle_command("unsubscribe");
-        assert_eq!(resp, "unsubscribed");
+        assert!(resp.contains("\"type\":\"unsubscribed\""));
         assert!(!engine.streaming);
     }
 
@@ -337,7 +337,7 @@ mod tests {
 
         // Use protocol
         let resp = engine.handle_command("history 3");
-        assert!(resp.contains("tick 4"));
+        assert!(resp.contains("\"seq\":4,"));
 
         // Set actuator
         let resp = engine.handle_command("reset 0.0");
