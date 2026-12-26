@@ -1,6 +1,6 @@
 # Plato Engine Block
 
-> **Plato Engine Block — a sub-400-line room runtime for agent-space interaction.**  
+> **Plato Engine Block — a small room runtime for agent-space interaction.**  
 > *The atomic room runtime for the Plato Matrix — a universal agent-space interface.*
 
 ## What Is This?
@@ -11,7 +11,7 @@ Plato Engine Block is a Rust library that implements the concept of a **Room** �
 - **Records** a rolling history of tick snapshots in a circular buffer
 - **Evaluates** alarm rules against sensor data with cooldown semantics
 - **Accepts** a human-friendly text protocol for queries and control
-- **Streams** live updates to subscribed TCP clients
+- **Streams** ticks and alarms to subscribed TCP clients (`server` feature)
 
 Think of it as the smallest building block in a larger sensor/actuator mesh — a single "room" in the Plato Matrix that can be composed, replicated, and networked into arbitrarily complex systems.
 
@@ -61,9 +61,9 @@ The core engine is designed to be `no_std` + `alloc` compatible. The `std` flag 
 
 ```toml
 [dependencies]
-plato-engine-block = { version = "0.1", default-features = false }  # no_std
+plato-engine-block = { version = "0.2", default-features = false }  # no_std
 plato-engine-block = "0.1"                                            # std
-plato-engine-block = { version = "0.1", features = ["server"] }      # full
+plato-engine-block = { version = "0.2", features = ["server"] }      # full
 ```
 
 ## Quick Start
@@ -103,16 +103,16 @@ println!("Tick {}: temp={:?}", tick.index, tick.get("temperature"));
 ```rust
 // Query and control via text commands
 let response = engine.handle_command("tick");
-// → "tick 0 @ 0.000s\n  temperature = 22.5000\n  humidity = 45.0000"
+// → {"type":"tick","t":0.000,"seq":0,"data":{"temperature":22.5000,"humidity":45.0000}}
 
 let response = engine.handle_command("history 5");
-// → Shows last 5 ticks
+// → {"type":"history","count":1,"ticks":[...]}
 
 let response = engine.handle_command("heater 75.0");
-// → "heater ← 75.0000"
+// → {"type":"ack","command":"actuator","name":"heater","value":75.0000}
 
 let response = engine.handle_command("subscribe");
-// → "subscribed"
+// → {"type":"subscribed","tick_hz":10.0}
 
 let response = engine.handle_command("help");
 // → Shows all available commands
@@ -131,7 +131,7 @@ async fn main() {
         .history_capacity(100)
         .build();
 
-    let (handle, _join) = run_server(engine, "0.0.0.0:7070")
+    let (handle, _join) = run_server(engine, "127.0.0.1:7070")
         .await
         .unwrap();
 
@@ -140,13 +140,19 @@ async fn main() {
 }
 ```
 
+The server ticks at `tick_hz`. Subscribed clients get each tick and alarm.
+
+It serves this machine only when you give it `127.0.0.1`, as above. It will not start on an address other machines can reach unless `PLATO_ENGINE_TOKEN` holds a token of at least 16 characters (or you call `run_server_with_token`). With a token, the first line of each connection must be `AUTH <token>`. The connection is not encrypted. Lines over 4096 bytes close the connection.
+
 ## Text Protocol Reference
+
+Replies are one-line JSON. A reading that is not a finite number is `null`.
 
 | Command              | Description                                |
 |----------------------|--------------------------------------------|
 | `tick`               | Take one tick, read all sensors            |
 | `history [N]`        | Show last N ticks (default 10)             |
-| `<actuator> <value>` | Set named actuator to floating-point value  |
+| `actuator <name> <value>` or `<name> <value>` | Set an actuator to a finite number |
 | `alarm list`         | List all alarm rules and their states      |
 | `subscribe`          | Subscribe to live tick/alarm broadcasts    |
 | `unsubscribe`        | Unsubscribe from broadcasts                |
@@ -157,14 +163,14 @@ async fn main() {
 Alarms evaluate a user-defined condition against each tick's sensor data. They follow a state machine:
 
 ```
-Idle → Active (condition met) → Cooldown (condition cleared) → Idle
-         ↑                                                       |
-         └─────────── condition re-met after cooldown ───────────┘
+Idle → Active (breach) → Cooldown (breach cleared) → Idle
 ```
 
-- **Cooldown** prevents alarm spam: after an alarm fires, it won't re-fire for N ticks.
-- **Active** state persists as long as the condition remains true.
-- **Cooldown** begins when the condition transitions from true to false.
+- A **breach** is a true condition, or any reading that is missing or not a finite number. A bad reading is never treated as normal.
+- **Active** means there is a breach now.
+- **Cooldown** limits repeat notices. A breach that starts during it shows as Active at once and is announced when the cooldown is over, if it is still there. A breach that ends before then is not announced.
+- `alarm list` says `unknown` before the first tick and while a reading is bad.
+- Alarm rules are added in code. `alarm set` returns an error.
 
 ```rust
 .alarm(
@@ -200,7 +206,7 @@ The core engine works without the standard library, requiring only `alloc`:
 
 ```rust
 // In your Cargo.toml:
-// plato-engine-block = { version = "0.1", default-features = false }
+// plato-engine-block = { version = "0.2", default-features = false }
 
 // In your no_std crate:
 #![no_std]
@@ -255,6 +261,11 @@ This is the original Rust implementation of the Plato Engine Block. The complete
 - 🗺️ [PLATO Ecosystem Map](https://github.com/SuperInstance/AI-Writings/blob/main/PLATO_ECOSYSTEM_MAP.md)
 - 🏗️ [PLATO Rust Architecture](https://github.com/SuperInstance/AI-Writings/blob/main/PLATO_RUST_ARCHITECTURE.md)
 
+
+## Version history
+
+- 0.2.0: fail-safe alarms; the server now compiles and ticks; see CHANGELOG.md. Release date: see crates.io.
+- 0.1.0: first release.
 
 ## License
 

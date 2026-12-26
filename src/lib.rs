@@ -17,11 +17,6 @@
 #[cfg(not(feature = "std"))]
 extern crate alloc;
 
-#[cfg(not(feature = "std"))]
-use alloc::{
-    boxed::Box, collections::BTreeMap, format, string::String, string::ToString, vec::Vec,
-};
-
 pub mod actuator;
 pub mod alarm;
 pub mod engine;

@@ -1,5 +1,8 @@
 //! Sensor — callback-based readers that return f64.
 
+#[cfg(not(feature = "std"))]
+use alloc::{boxed::Box, string::String};
+
 /// A sensor callback: takes nothing, returns an f64 reading.
 pub trait Sensor {
     fn read(&self) -> f64;

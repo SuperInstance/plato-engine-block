@@ -118,7 +118,7 @@ async fn main() {
         .build();
 
     // ↓ Change bind address ↓
-    let (handle, join) = run_server(engine, "0.0.0.0:7070").await.unwrap();
+    let (handle, join) = run_server(engine, "127.0.0.1:7070").await.unwrap();
     handle.broadcast("Room online".to_string());
 
     println!("Listening on :7070");

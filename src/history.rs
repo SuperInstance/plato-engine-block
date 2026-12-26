@@ -1,5 +1,8 @@
 //! History — circular buffer of ticks.
 
+#[cfg(not(feature = "std"))]
+use alloc::vec::Vec;
+
 use crate::tick::Tick;
 
 /// A circular buffer holding recent ticks.
@@ -14,6 +17,8 @@ pub struct HistoryBuffer {
 impl HistoryBuffer {
     /// Create a new history buffer with the given capacity.
     pub fn new(capacity: usize) -> Self {
+        // A capacity of 0 is treated as 1.
+        let capacity = capacity.max(1);
         let mut buffer = Vec::with_capacity(capacity);
         for _ in 0..capacity {
             buffer.push(None);

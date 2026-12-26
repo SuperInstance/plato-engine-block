@@ -1,5 +1,8 @@
 //! Tick — a single snapshot of all sensor readings at a point in time.
 
+#[cfg(not(feature = "std"))]
+use alloc::{string::String, vec::Vec};
+
 use crate::sensor::SensorSpec;
 
 /// A single tick: timestamp + all sensor values.

@@ -1,5 +1,8 @@
 //! Actuator — callback-based writers that take f64.
 
+#[cfg(not(feature = "std"))]
+use alloc::{boxed::Box, string::String};
+
 /// An actuator callback: takes an f64 value, returns success.
 pub trait Actuator {
     fn write(&self, value: f64) -> bool;
