@@ -31,10 +31,7 @@ impl ProtocolHandler {
                 Self::format_tick(tick)
             }
             Some("history") => {
-                let n: usize = parts
-                    .get(1)
-                    .and_then(|s| s.parse().ok())
-                    .unwrap_or(10);
+                let n: usize = parts.get(1).and_then(|s| s.parse().ok()).unwrap_or(10);
                 Self::format_history(engine, n)
             }
             Some("actuator") => {
@@ -50,10 +47,7 @@ impl ProtocolHandler {
                 "{{\"type\":\"error\",\"message\":\"actuator '{}' rejected value {}\"}}",
                 name, value
                             ),
-                            Err(e) => format!(
-                "{{\"type\":\"error\",\"message\":\"{}\"}}",
-                e
-                            ),
+                            Err(e) => format!("{{\"type\":\"error\",\"message\":\"{}\"}}", e),
                         }
                     } else {
                         format!(
@@ -62,7 +56,8 @@ impl ProtocolHandler {
                         )
                     }
                 } else {
-                    "{{\"type\":\"error\",\"message\":\"usage: actuator <name> <value>\"}}".to_string()
+                    "{{\"type\":\"error\",\"message\":\"usage: actuator <name> <value>\"}}"
+                        .to_string()
                 }
             }
             Some("subscribe") => {
@@ -76,12 +71,8 @@ impl ProtocolHandler {
                 engine.unsubscribe();
                 "{\"type\":\"unsubscribed\"}".to_string()
             }
-            Some("help") => {
-                Self::format_help()
-            }
-            Some("quit") => {
-                "{\"type\":\"bye\"}".to_string()
-            }
+            Some("help") => Self::format_help(),
+            Some("quit") => "{\"type\":\"bye\"}".to_string(),
             Some(name) => {
                 // Backward compat: bare <name> <value> as actuator command
                 if let Some(val_str) = parts.get(1) {
@@ -95,10 +86,7 @@ impl ProtocolHandler {
                 "{{\"type\":\"error\",\"message\":\"actuator '{}' rejected value {}\"}}",
                 name, value
                             ),
-                            Err(e) => format!(
-                "{{\"type\":\"error\",\"message\":\"{}\"}}",
-                e
-                            ),
+                            Err(e) => format!("{{\"type\":\"error\",\"message\":\"{}\"}}", e),
                         }
                     } else {
                         format!(
@@ -113,9 +101,7 @@ impl ProtocolHandler {
                     )
                 }
             }
-            None => {
-                "{\"type\":\"error\",\"message\":\"empty command\"}".to_string()
-            }
+            None => "{\"type\":\"error\",\"message\":\"empty command\"}".to_string(),
         }
     }
 

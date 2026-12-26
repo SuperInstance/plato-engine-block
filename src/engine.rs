@@ -135,7 +135,11 @@ impl PlatoEngineBuilder {
 
     /// Build the engine.
     pub fn build(self) -> PlatoEngine {
-        let tick_hz = if self.tick_hz > 0.0 { self.tick_hz } else { 1.0 };
+        let tick_hz = if self.tick_hz > 0.0 {
+            self.tick_hz
+        } else {
+            1.0
+        };
         let history_capacity = if self.history_capacity > 0 {
             self.history_capacity
         } else {

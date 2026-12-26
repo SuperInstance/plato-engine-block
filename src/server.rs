@@ -4,9 +4,9 @@
 use {
     crate::PlatoEngine,
     std::sync::Arc,
+    tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader},
     tokio::net::TcpListener,
     tokio::sync::{broadcast, Mutex},
-    tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader},
 };
 
 /// A handle to the running server's broadcast channel.
@@ -28,8 +28,7 @@ impl ServerHandle {
 pub async fn run_server(
     engine: PlatoEngine,
     addr: &str,
-) -> Result<(ServerHandle, tokio::task::JoinHandle<()>), Box<dyn std::error::Error + Send + Sync>>
-{
+) -> Result<(ServerHandle, tokio::task::JoinHandle<()>), Box<dyn std::error::Error + Send + Sync>> {
     let engine = Arc::new(Mutex::new(engine));
     let (tx, _) = broadcast::channel(256);
     let listener = TcpListener::bind(addr).await?;

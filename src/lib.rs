@@ -18,28 +18,28 @@
 extern crate alloc;
 
 #[cfg(not(feature = "std"))]
-use alloc::{string::String, string::ToString, vec::Vec, format, boxed::Box, collections::BTreeMap};
+use alloc::{
+    boxed::Box, collections::BTreeMap, format, string::String, string::ToString, vec::Vec,
+};
 
-
-
-pub mod engine;
-pub mod tick;
-pub mod sensor;
 pub mod actuator;
 pub mod alarm;
+pub mod engine;
 pub mod history;
 pub mod protocol;
+pub mod sensor;
+pub mod tick;
 
 #[cfg(feature = "server")]
 pub mod server;
 
-pub use engine::{PlatoEngine, PlatoEngineBuilder};
-pub use tick::Tick;
-pub use sensor::{Sensor, SensorFn, SensorSpec};
 pub use actuator::{Actuator, ActuatorFn, ActuatorSpec};
-pub use alarm::{AlarmRule, AlarmState, AlarmCondition};
+pub use alarm::{AlarmCondition, AlarmRule, AlarmState};
+pub use engine::{PlatoEngine, PlatoEngineBuilder};
 pub use history::HistoryBuffer;
 pub use protocol::ProtocolHandler;
+pub use sensor::{Sensor, SensorFn, SensorSpec};
+pub use tick::Tick;
 
 #[cfg(test)]
 mod tests {
@@ -116,9 +116,7 @@ mod tests {
             .sensor("temp", Box::new(|| 100.0))
             .alarm(
                 "overheat",
-                Box::new(|data| {
-                    data.iter().any(|(n, v)| n == "temp" && *v > 80.0)
-                }),
+                Box::new(|data| data.iter().any(|(n, v)| n == "temp" && *v > 80.0)),
                 5,
             )
             .tick_hz(1.0)
@@ -135,9 +133,7 @@ mod tests {
             .sensor("temp", Box::new(|| 100.0))
             .alarm(
                 "overheat",
-                Box::new(|data| {
-                    data.iter().any(|(n, v)| n == "temp" && *v > 80.0)
-                }),
+                Box::new(|data| data.iter().any(|(n, v)| n == "temp" && *v > 80.0)),
                 5,
             )
             .tick_hz(1.0)
@@ -156,11 +152,7 @@ mod tests {
     fn test_alarm_not_retriggering_in_cooldown() {
         let mut engine = PlatoEngine::builder()
             .sensor("temp", Box::new(|| 100.0))
-            .alarm(
-                "overheat",
-                Box::new(|_| true),
-                10,
-            )
+            .alarm("overheat", Box::new(|_| true), 10)
             .tick_hz(1.0)
             .history_capacity(100)
             .build();
@@ -171,7 +163,10 @@ mod tests {
         // Now we need the condition to go false then true again.
         // Since our sensor always returns 100 and condition always returns true,
         // the alarm stays Active. Let's test with a different approach.
-        assert_eq!(engine.alarms[0].state, crate::alarm::AlarmState::Active { since_tick: 0 });
+        assert_eq!(
+            engine.alarms[0].state,
+            crate::alarm::AlarmState::Active { since_tick: 0 }
+        );
     }
 
     #[test]

@@ -27,11 +27,7 @@ pub struct AlarmRule {
 }
 
 impl AlarmRule {
-    pub fn new(
-        name: impl Into<String>,
-        condition: AlarmCondition,
-        cooldown_ticks: u64,
-    ) -> Self {
+    pub fn new(name: impl Into<String>, condition: AlarmCondition, cooldown_ticks: u64) -> Self {
         AlarmRule {
             name: name.into(),
             condition,
@@ -49,7 +45,9 @@ impl AlarmRule {
         match &self.state {
             AlarmState::Idle => {
                 if triggered {
-                    self.state = AlarmState::Active { since_tick: current_tick };
+                    self.state = AlarmState::Active {
+                        since_tick: current_tick,
+                    };
                     self.last_fired_tick = current_tick;
                     return true;
                 }
@@ -64,7 +62,9 @@ impl AlarmRule {
             AlarmState::Cooldown { until_tick } => {
                 if current_tick >= *until_tick {
                     if triggered {
-                        self.state = AlarmState::Active { since_tick: current_tick };
+                        self.state = AlarmState::Active {
+                            since_tick: current_tick,
+                        };
                         self.last_fired_tick = current_tick;
                         return true;
                     } else {
